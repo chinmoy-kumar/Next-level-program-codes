@@ -1,18 +1,18 @@
-import { IncomingMessage } from 'http';
-export const bodyParse = (req: IncomingMessage):Promise<any>=> {
+import { IncomingMessage } from "http";
+export const bodyParse = (req: IncomingMessage): Promise<any> => {
     let body = "";
-    
-    return new Promise((resolve, reject)=> {
+
+    return new Promise((resolve, reject) => {
         //- event listener
         req.on("data", (chunk) => {
             body += chunk;
         });
         req.on("end", () => {
             try {
-                resolve(JSON.parse(body))
+                resolve(JSON.parse(body));
             } catch (error) {
-                reject(error)
+                reject(error);
             }
-        })
-    })
-}
+        });
+    });
+};

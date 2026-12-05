@@ -1,7 +1,6 @@
 import fs from "fs";
 import path from "node:path";
 import type { IProduct } from "../types/product";
-import { platform } from "os";
 
 //> JSON database connection string (URI)
 //- process.cwd() -> returns current working directory path

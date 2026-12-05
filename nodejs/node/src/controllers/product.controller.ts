@@ -3,6 +3,7 @@ import { createProduct, productService } from "../services/product.service";
 import type { IProduct } from "../types/product";
 import { bodyParse } from "../utils/bodyParse";
 
+
 const productController = async (req: IncomingMessage, res: ServerResponse) => {
     const url = req.url;
     const method = req.method;
@@ -47,9 +48,9 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
         // console.log(body);
 
         const newProduct = {
-            id: Date.now(), 
-            ...body
-        }
+            id: Date.now(),
+            ...body,
+        };
 
         //- add new product into database (e.g: db.json)
         const products = productService();
@@ -63,6 +64,44 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
                 data: newProduct,
             }),
         );
+        //> PUT -> Update value -> (takes body and params)
+    } else if (method === "PUT" && id !== null) {
+        const body = await bodyParse(req);
+        const products = productService();
+
+        const index = products.findIndex((p: IProduct) => p.id === id);
+        // console.log(index);
+
+        if (index < 0) {
+            res.writeHead(404, { "content-type": "application/json" });
+            res.end(JSON.stringify({ message: "Product not found!" }));
+        }
+
+        // console.log(products[index]);
+        products[index] = { id: products[index].id, ...body };
+        createProduct(products);
+
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(
+            JSON.stringify({
+                message: "Products update successfully!",
+                data: products[index],
+            }),
+        );
+    } else if (method === "DELETE" && id !== null) {
+        const products = productService();
+
+        const index = products.findIndex((p: IProduct) => p.id === id);
+
+        if (index < 0) {
+            res.writeHead(404, { "content-type": "application/json" });
+            res.end(JSON.stringify({ message: "Product not found!" }));
+        }
+
+        
+
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ message: "Product deleted successfully!" }));
     }
 };
 
