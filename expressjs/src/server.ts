@@ -5,8 +5,7 @@ import express, {
 } from "express";
 
 // to communicate with database
-import {Pool} from "pg"
-
+import { Pool, Result } from "pg";
 
 const app: Application = express(); // creates the server
 const port = 5000;
@@ -17,10 +16,38 @@ app.use(express.text());
 // extend: true for reciving nested data
 app.use(express.urlencoded({ extended: true }));
 
+//> Connection string
 const pool = new Pool({
-    connectionString: "postgresql://neondb_owner:npg_uUBHZ5hbNKt1@ep-quiet-credit-bixkctnb.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-})
-console.log(pool)
+    connectionString:
+        "postgresql://neondb_owner:npg_uUBHZ5hbNKt1@ep-quiet-credit-bixkctnb.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=false&channel_binding=require",
+});
+// console.log(pool)
+
+//> Initialize Database
+const initDB = async () => {
+    try {
+        //- always write the query in template string
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS customers(
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(255),
+            email VARCHAR(255) UNIQUE NOT NULL,
+            password VARCHAR(255) NOT NULL,
+            age INT,
+            is_active BOOLEAN DEFAULT true,
+
+            created_at TIMESTAMP DEFAULT NOW(),
+            updated_at TIMESTAMP DEFAULT NOW()
+            );
+            `);
+
+        console.log("Database Connected!");
+    } catch (error) {
+        console.log(error);
+    }
+};
+
+initDB();
 
 // get
 app.get("/", (req: Request, res: Response) => {
@@ -33,17 +60,32 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 // post
-app.post("/", async (req: Request, res: Response) => {
-    // console.log(req.body);
-    const { name, age, password } = req.body;
-    console.log(password)
+app.post("/api/v1/customers", async (req: Request, res: Response) => {
+    try {
+        // console.log(req.body);
+        const { name, age, password, email } = req.body;
 
-    res.status(200).json({
-        success: true,
-        message: "Api has called",
-        author: "Chinmoy",
-        data: { name, age },
-    });
+        const result = await pool.query(
+            `
+        INSERT INTO customers(name, age, password, email) VALUES($1, $2, $3, $4) 
+        RETURNING *
+        `,
+            [name, age, password, email],
+        );
+
+        // console.log(result);
+        res.status(201).json({
+            success: true,
+            message: "Customer created!",
+            data: result.rows[0],
+        });
+    } catch (error: any) {
+        res.status(500).json({
+            success: false,
+            message: error?.message,
+            error: error,
+        });
+    }
 });
 
 app.listen(port, () => {
