@@ -8,6 +8,7 @@ import { initDB, pool } from "./db/index.js";
 import config from "./config/index.js";
 import { Pool } from "pg";
 import { customerRoute } from "./modules/customers/customer.route.js";
+import { profileRoute } from "./modules/profile/profile.router.js";
 
 const app: Application = express(); // creates the server
 const port = config.port;
@@ -19,9 +20,7 @@ app.use(express.text());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/v1/customers", customerRoute);
-app.use("/api/v1/customers", customerRoute);
-app.use("/api/v1/customers", customerRoute);
-app.delete("/api/v1/customers", customerRoute);
+app.use("/api/v1/profiles", profileRoute);
 
 // get
 app.get("/", (req: Request, res: Response) => {
