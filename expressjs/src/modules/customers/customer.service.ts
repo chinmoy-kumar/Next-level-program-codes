@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { pool } from "../../db";
 import type { ICustomer } from "./customer.interface";
 import { Result } from "pg";
@@ -5,13 +6,21 @@ import { Result } from "pg";
 const createCustomerIntoDB = async (payload: ICustomer) => {
     const { name, age, password, email } = payload;
 
+
+    //> bcrypt encryption
+    const hashPassword = await bcrypt.hash(password, 10); //- 10 is the amount of salt here
+    // console.log(hashPassword)
+
     const result = await pool.query(
         `
         INSERT INTO customers(name, age, password, email) VALUES($1, $2, $3, $4) 
         RETURNING *
         `,
-        [name, age, password, email],
+        [name, age, hashPassword, email],
     );
+
+    //- delete password from the returning object(result in this case) to protect password
+    delete result.rows[0].password;
 
     return result;
 };
