@@ -30,6 +30,10 @@ const getAllCustomersIntoDB = async () => {
             SELECT * FROM customers;
             `);
 
+    result.rows.forEach((customer) => {
+        delete customer.password;
+    });
+
     return result;
 };
 
@@ -40,6 +44,9 @@ const getSingleCustomerIntoDB = async (id: string) => {
             `,
         [id],
     );
+    if (result.rows[0]) {
+        delete result.rows[0].password;
+    }
     return result;
 };
 
@@ -61,6 +68,9 @@ const updateCustomerIntoDB = async (
             `,
         [name ?? null, password ?? null, age ?? null, is_Active ?? null, id],
     );
+    if (result.rows[0]) {
+        delete result.rows[0].password;
+    }
     return result;
 };
 
