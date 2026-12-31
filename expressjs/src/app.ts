@@ -4,21 +4,21 @@ import express, {
     type Response,
 } from "express";
 
-import { initDB, pool } from "./db/index.js";
 import config from "./config/index.js";
-import { Pool } from "pg";
 import { customerRoute } from "./modules/customers/customer.route.js";
 import { profileRoute } from "./modules/profile/profile.router.js";
 import { authRoute } from "./modules/auth/auth.route.js";
+import logger from "./middleware/logger.js";
 
 const app: Application = express(); // creates the server
-const port = config.port;
 
 // to use in-built or 3rd party middleware
 app.use(express.json()); // to use in built body parser with JSON
 app.use(express.text());
 // extend: true for reciving nested data
 app.use(express.urlencoded({ extended: true }));
+// Custom logger middleware (Logger stores the history in logger.txt file)
+app.use(logger);
 
 app.use("/api/v1/customers", customerRoute);
 app.use("/api/v1/profiles", profileRoute);
